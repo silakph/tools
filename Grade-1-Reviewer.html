@@ -57,6 +57,8 @@ header{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1.5
 #rv-name{flex:0 1 200px;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);
  border-radius:12px;background:#faf6fa;font-size:16px;color:var(--ink)}
 .zoom{display:flex;gap:6px;flex:none}
+#rv-refresh{font-size:20px}
+.ver{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;letter-spacing:.02em;color:#8c7f92;vertical-align:middle}
 .zoom button{min-width:46px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;
  background:#fff;font-family:'Quicksand',sans-serif;font-weight:700;font-size:16px;color:var(--plum);cursor:pointer}
 /* ---------- week filter ---------- */
@@ -274,7 +276,7 @@ details.sample summary{cursor:pointer;font-family:'Quicksand',sans-serif;font-we
   <div class="wrap">
     <div class="hrow">
       <div class="htitle">
-        <h1>Grade 1 Reviewer</h1>
+        <h1>Grade 1 Reviewer <span class="ver" id="rv-ver">updated 29 Nov 2026</span></h1>
         <p id="subt">Language &middot; Weeks 1&ndash;10</p>
       </div>
       <div class="terms" role="group" aria-label="Term">
@@ -285,6 +287,7 @@ details.sample summary{cursor:pointer;font-family:'Quicksand',sans-serif;font-we
       <div class="zoom">
         <button id="rv-zoom-out" type="button">A&minus;</button>
         <button id="rv-zoom-in" type="button">A+</button>
+        <button id="rv-refresh" type="button" title="Refresh: get the latest version" aria-label="Refresh">&#x21bb;</button>
       </div>
     </div>
     <div class="weeks">
@@ -3860,6 +3863,13 @@ function bootShell() {
   updateReady();
   document.getElementById('rv-zoom-in').onclick = function () {
     z = Math.min(1.6, Math.round((z + 0.1) * 100) / 100); applyZoom();
+  };
+  /* refresh past the cache: the Home Screen app has no reload button and GitHub lets copies live 10 minutes */
+  document.getElementById('rv-refresh').onclick = function () {
+    var b = this; b.disabled = true; b.innerHTML = '&hellip;';
+    try { save(); } catch (e) {}
+    var go = function () { location.replace(location.pathname + '?r=' + Date.now() + location.hash); };
+    try { fetch(location.pathname, { cache: 'reload' }).then(go, go); } catch (e) { go(); }
   };
   document.getElementById('rv-zoom-out').onclick = function () {
     z = Math.max(0.8, Math.round((z - 0.1) * 100) / 100); applyZoom();
